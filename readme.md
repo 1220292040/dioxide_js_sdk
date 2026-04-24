@@ -57,7 +57,7 @@ node generate_key.js
 
 ### 5.1 统一 dApp 名称
 
-请确保以下脚本中的 `dapp_name` 指向同一个 dApp（建议统一改成例如 `CC_01`）：
+请确保以下脚本中的 `dapp_name` 指向同一个 dApp（建议统一改成例如 `CC_01`(没有被创建过的dApp名称)）：
 
 - `test0-SetupCrosschain.js`
 - `test1-AppContractSetup.js`

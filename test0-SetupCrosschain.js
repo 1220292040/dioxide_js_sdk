@@ -140,6 +140,26 @@ class DioxClient {
     return false;
   }
 
+  async get_committed_head_height() {
+    try {
+      const resp = await this.web3.dx.getCommittedHeadHeight();
+      // console.log('============', resp)
+      const ret = resp?.ret ?? resp ?? {};
+      return Number(ret?.HeadHeight ?? ret?.headHeight ?? ret);
+    } catch (_err) {
+      console.log(_err)
+    }
+  }
+
+  async wait_blocks_after_deploy(deltaBlocks = 25, pollMs = 3000) {
+    const startHeight = await this.get_committed_head_height();
+    while (true) {
+      const curHeight = await this.get_committed_head_height();
+      if (curHeight - startHeight >= deltaBlocks) return;
+      await new Promise((resolve) => setTimeout(resolve, pollMs));
+    }
+  }
+
   async wait_for_dapp_deployed(txHash, timeout = DEFAULT_TIMEOUT_MS) {
     if (!(await this.wait_for_transaction_confirmed(txHash, timeout))) {
       return false;
@@ -234,6 +254,7 @@ class DioxClient {
       },
     });
 
+    await this.wait_blocks_after_deploy(25);
     return resp?.Hash;
   }
 
@@ -284,7 +305,7 @@ async function main() {
     process.exit(1);
   }
 
-  const dapp_name = "Demo361";
+  const dapp_name = "Demo636";
 
   // get the account which creates dapp01 and dapp02 to deploy app on them
   const deployer = await client.from_key();

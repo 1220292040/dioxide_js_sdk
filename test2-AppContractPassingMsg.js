@@ -237,7 +237,7 @@ class DioxClient {
 
 const client = new DioxClient();
 
-const dapp_name = "Demo361";
+const dapp_name = "Demo636";
 const app_contract_name = "AppContract";
 const sdp_contract_name = "SDPMsg";
 const am_contract_name = "AuthMsg";

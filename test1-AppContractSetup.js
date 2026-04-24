@@ -94,6 +94,25 @@ class DioxClient {
     return false;
   }
 
+  async get_committed_head_height() {
+    try {
+      const resp = await this.web3.dx.getCommittedHeadHeight();
+      const ret = resp?.ret ?? resp ?? {};
+      return Number(ret?.HeadHeight ?? ret?.headHeight ?? ret);
+    } catch (_err) {
+      console.log(_err)
+    }
+  }
+
+  async wait_blocks_after_deploy(deltaBlocks = 25, pollMs = 3000) {
+    const startHeight = await this.get_committed_head_height();
+    while (true) {
+      const curHeight = await this.get_committed_head_height();
+      if (curHeight - startHeight >= deltaBlocks) return;
+      await new Promise((resolve) => setTimeout(resolve, pollMs));
+    }
+  }
+
   async deploy_contracts({ dapp_name, delegator, contracts, compile_time }) {
     const codes = [];
     const cargs = [];
@@ -122,6 +141,7 @@ class DioxClient {
       },
     });
 
+    await this.wait_blocks_after_deploy(25);
     return resp?.Hash;
   }
 
@@ -211,7 +231,7 @@ function to_int_array_from_bytes(byteArr) {
 async function main() {
   const client = new DioxClient();
 
-  const dapp_name = "Demo361";
+  const dapp_name = "Demo636";
   const app_contract_name = "AppContract";
   const sdp_contract_name = "SDPMsg";
 
